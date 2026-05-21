@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { GraduationCap, Loader2, ArrowLeft } from 'lucide-react';
+import { PUBLIC_ROUTES } from '@/lib/routes';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -30,7 +31,7 @@ export default function ForgotPasswordPage() {
     <div className="min-h-screen flex items-center justify-center bg-muted/50 px-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <Link href="/" className="flex justify-center mb-4">
+          <Link href={PUBLIC_ROUTES.home} className="flex justify-center mb-4">
             <GraduationCap className="h-10 w-10 text-primary" />
           </Link>
           <CardTitle className="text-2xl">Reset your password</CardTitle>
@@ -72,7 +73,7 @@ export default function ForgotPasswordPage() {
         )}
 
         <CardFooter className="justify-center">
-          <Link href="/login" className="text-sm text-primary hover:underline inline-flex items-center gap-1">
+          <Link href={PUBLIC_ROUTES.login} className="text-sm text-primary hover:underline inline-flex items-center gap-1">
             <ArrowLeft className="h-3 w-3" />
             Back to login
           </Link>

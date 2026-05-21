@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { GraduationCap, Loader2 } from 'lucide-react';
+import { PUBLIC_ROUTES } from '@/lib/routes';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -28,7 +29,7 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       await register(formData);
-      router.push('/verify-email');
+      router.push(PUBLIC_ROUTES.verifyEmail);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Registration failed');
     } finally {
@@ -44,7 +45,7 @@ export default function RegisterPage() {
     <div className="min-h-screen flex items-center justify-center bg-muted/50 px-4 py-8">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <Link href="/" className="flex justify-center mb-4">
+          <Link href={PUBLIC_ROUTES.home} className="flex justify-center mb-4">
             <GraduationCap className="h-10 w-10 text-primary" />
           </Link>
           <CardTitle className="text-2xl">Create your account</CardTitle>
@@ -126,7 +127,7 @@ export default function RegisterPage() {
             </Button>
             <p className="text-sm text-muted-foreground text-center">
               Already have an account?{' '}
-              <Link href="/login" className="text-primary hover:underline font-medium">
+              <Link href={PUBLIC_ROUTES.login} className="text-primary hover:underline font-medium">
                 Sign in
               </Link>
             </p>

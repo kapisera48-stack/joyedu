@@ -4,6 +4,7 @@ import {
   ConflictException,
   BadRequestException,
   ForbiddenException,
+  Logger,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
@@ -23,8 +24,14 @@ import {
 } from './dto/auth.dto';
 import type { ActiveRole, Role } from '@prisma/client';
 
+const MAX_LOGIN_ATTEMPTS = 5;
+const LOCKOUT_DURATION = 900;
+const REFRESH_TOKEN_DAYS = 7;
+
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private prisma: PrismaService,
     private jwt: JwtService,
@@ -56,23 +63,35 @@ export class AuthService {
 
     await this.redis.set(`verify:${verifyToken}`, user.id, 86400);
 
+    this.logger.log(`User registered: ${user.email}`);
+
     return {
       user: this.sanitizeUser(user),
       verificationToken: verifyToken,
     };
   }
 
-  async login(dto: LoginDto) {
+  async login(dto: LoginDto, ip?: string, userAgent?: string) {
+    const lockKey = `login_attempts:${dto.email}`;
+    const attempts = await this.redis.get(lockKey);
+    if (attempts && parseInt(attempts, 10) >= MAX_LOGIN_ATTEMPTS) {
+      throw new ForbiddenException(
+        'Account temporarily locked due to too many failed attempts. Try again in 15 minutes.',
+      );
+    }
+
     const user = await this.prisma.user.findUnique({
       where: { email: dto.email },
     });
 
     if (!user || !user.isActive || user.deletedAt) {
+      await this.incrementLoginAttempts(lockKey);
       throw new UnauthorizedException('Invalid credentials');
     }
 
     const valid = await bcrypt.compare(dto.password, user.passwordHash);
     if (!valid) {
+      await this.incrementLoginAttempts(lockKey);
       throw new UnauthorizedException('Invalid credentials');
     }
 
@@ -89,12 +108,20 @@ export class AuthService {
       }
     }
 
+    await this.redis.del(lockKey);
+
     const tokens = await this.generateTokens(user.id, user.email, user.roles, user.activeRole);
 
     await this.prisma.user.update({
       where: { id: user.id },
       data: { lastLoginAt: new Date() },
     });
+
+    if (ip && userAgent) {
+      await this.trackDevice(user.id, ip, userAgent);
+    }
+
+    this.logger.log(`User logged in: ${user.email}`);
 
     return {
       user: this.sanitizeUser(user),
@@ -114,6 +141,7 @@ export class AuthService {
           where: { family: stored.family },
           data: { revokedAt: new Date() },
         });
+        this.logger.warn(`Refresh token reuse detected for family: ${stored.family}`);
       }
       throw new UnauthorizedException('Invalid refresh token');
     }
@@ -187,8 +215,14 @@ export class AuthService {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new UnauthorizedException('User not found');
 
-    if (!user.roles.includes(dto.role as Role)) {
-      if (dto.role === 'TEACHER') {
+    const targetRole = dto.role as Role;
+
+    if (targetRole === 'ADMIN' && !user.roles.includes('ADMIN')) {
+      throw new ForbiddenException('Admin role cannot be self-assigned');
+    }
+
+    if (!user.roles.includes(targetRole)) {
+      if (targetRole === 'TEACHER') {
         await this.prisma.user.update({
           where: { id: userId },
           data: {
@@ -264,6 +298,71 @@ export class AuthService {
     return { message: 'Logged out successfully' };
   }
 
+  async getActiveSessions(userId: string) {
+    return this.prisma.deviceSession.findMany({
+      where: { userId },
+      orderBy: { lastActiveAt: 'desc' },
+      select: {
+        id: true,
+        deviceName: true,
+        deviceType: true,
+        ipAddress: true,
+        lastActiveAt: true,
+        createdAt: true,
+      },
+    });
+  }
+
+  async revokeSession(userId: string, sessionId: string) {
+    const session = await this.prisma.deviceSession.findFirst({
+      where: { id: sessionId, userId },
+    });
+    if (!session) throw new BadRequestException('Session not found');
+
+    await this.prisma.deviceSession.delete({ where: { id: sessionId } });
+    return { message: 'Session revoked' };
+  }
+
+  private async incrementLoginAttempts(key: string) {
+    const current = await this.redis.get(key);
+    const count = current ? parseInt(current, 10) + 1 : 1;
+    await this.redis.set(key, String(count), LOCKOUT_DURATION);
+  }
+
+  private async trackDevice(userId: string, ip: string, userAgent: string) {
+    const deviceType = this.parseDeviceType(userAgent);
+    const deviceName = this.parseDeviceName(userAgent);
+
+    const existing = await this.prisma.deviceSession.findFirst({
+      where: { userId, userAgent },
+    });
+
+    if (existing) {
+      await this.prisma.deviceSession.update({
+        where: { id: existing.id },
+        data: { lastActiveAt: new Date(), ipAddress: ip },
+      });
+    } else {
+      await this.prisma.deviceSession.create({
+        data: { userId, deviceName, deviceType, ipAddress: ip, userAgent },
+      });
+    }
+  }
+
+  private parseDeviceType(ua: string): string {
+    if (/mobile/i.test(ua)) return 'mobile';
+    if (/tablet/i.test(ua)) return 'tablet';
+    return 'desktop';
+  }
+
+  private parseDeviceName(ua: string): string {
+    if (/chrome/i.test(ua)) return 'Chrome';
+    if (/firefox/i.test(ua)) return 'Firefox';
+    if (/safari/i.test(ua)) return 'Safari';
+    if (/edge/i.test(ua)) return 'Edge';
+    return 'Unknown Browser';
+  }
+
   private async generateTokens(
     userId: string,
     email: string,
@@ -277,9 +376,7 @@ export class AuthService {
     const accessToken = this.jwt.sign(payload);
 
     const refreshToken = uuidv4();
-    const refreshExpiresIn = this.config.get<string>('JWT_REFRESH_EXPIRES_IN') || '7d';
-    const days = parseInt(refreshExpiresIn) || 7;
-    const expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+    const expiresAt = new Date(Date.now() + REFRESH_TOKEN_DAYS * 24 * 60 * 60 * 1000);
 
     await this.prisma.refreshToken.create({
       data: {

@@ -20,6 +20,7 @@ import {
   Users,
   Zap,
 } from 'lucide-react';
+import { PUBLIC_ROUTES } from '@/lib/routes';
 
 const features = [
   {
@@ -93,13 +94,13 @@ export default function HomePage() {
               </p>
 
               <div className="flex flex-wrap justify-center gap-4">
-                <Link href="/register">
+                <Link href={PUBLIC_ROUTES.register}>
                   <Button size="lg" className="gap-2">
                     Get Started Free
                     <ArrowRight className="h-4 w-4" />
                   </Button>
                 </Link>
-                <Link href="/courses">
+                <Link href={PUBLIC_ROUTES.courses}>
                   <Button size="lg" variant="outline" className="gap-2">
                     Browse Courses
                     <BookOpen className="h-4 w-4" />
@@ -179,13 +180,13 @@ export default function HomePage() {
               your knowledge with the world.
             </p>
             <div className="flex justify-center gap-4">
-              <Link href="/register">
+              <Link href={PUBLIC_ROUTES.register}>
                 <Button size="lg" variant="secondary" className="gap-2">
                   <Users className="h-4 w-4" />
                   Sign Up Free
                 </Button>
               </Link>
-              <Link href="/courses">
+              <Link href={PUBLIC_ROUTES.courses}>
                 <Button size="lg" variant="outline" className="gap-2 bg-transparent border-primary-foreground text-primary-foreground hover:bg-primary-foreground/10">
                   <Star className="h-4 w-4" />
                   Explore Courses

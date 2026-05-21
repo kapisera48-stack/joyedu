@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { BookOpen, DollarSign, PlusCircle, Users, TrendingUp, BarChart3 } from 'lucide-react';
 import Link from 'next/link';
 import type { Course } from '@/types';
+import { TEACHER_ROUTES } from '@/lib/routes';
 
 export default function TeacherDashboard() {
   const { user, accessToken } = useAuth();
@@ -44,7 +45,7 @@ export default function TeacherDashboard() {
           <h1 className="text-3xl font-bold">Teacher Dashboard</h1>
           <p className="text-muted-foreground mt-1">Manage your courses and track performance</p>
         </div>
-        <Link href="/teacher/courses/new">
+        <Link href={TEACHER_ROUTES.createCourse}>
           <Button className="gap-2">
             <PlusCircle className="h-4 w-4" />
             Create Course
@@ -131,7 +132,7 @@ export default function TeacherDashboard() {
                       </div>
                     </div>
                   </div>
-                  <Link href={`/teacher/courses/${course.id}`}>
+                  <Link href={TEACHER_ROUTES.editCourse(course.id)}>
                     <Button variant="outline" size="sm">Edit</Button>
                   </Link>
                 </CardContent>
@@ -146,7 +147,7 @@ export default function TeacherDashboard() {
               <p className="text-sm text-muted-foreground mb-4">
                 Create your first course and start sharing your knowledge
               </p>
-              <Link href="/teacher/courses/new">
+              <Link href={TEACHER_ROUTES.createCourse}>
                 <Button className="gap-2">
                   <PlusCircle className="h-4 w-4" />
                   Create Course
