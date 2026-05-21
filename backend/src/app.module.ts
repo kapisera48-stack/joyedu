@@ -20,6 +20,8 @@ import { AdminModule } from './admin/admin.module';
 import { UploadsModule } from './uploads/uploads.module';
 import { CategoriesModule } from './categories/categories.module';
 import { HealthModule } from './health/health.module';
+import { LiveClassroomModule } from './live-classroom/live-classroom.module';
+import { EthioPaymentModule } from './ethio-payment/ethio-payment.module';
 
 @Module({
   imports: [
@@ -44,6 +46,8 @@ import { HealthModule } from './health/health.module';
     UploadsModule,
     CategoriesModule,
     HealthModule,
+    LiveClassroomModule,
+    EthioPaymentModule,
   ],
 })
 export class AppModule {}

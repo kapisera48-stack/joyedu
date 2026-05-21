@@ -14,6 +14,6 @@ export class RolesGuard implements CanActivate {
     ]);
     if (!requiredRoles) return true;
     const user = ctx.switchToHttp().getRequest().user as JwtPayload;
-    return requiredRoles.some((role) => user.roles.includes(role));
+    return requiredRoles.includes(user.activeRole);
   }
 }

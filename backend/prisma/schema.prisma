@@ -134,6 +134,10 @@ model User {
   referralCodes     ReferralCode[]
   referralUses      ReferralUse[]
   deviceSessions    DeviceSession[]
+  hostedSessions    LiveClassSession[]      @relation("LiveClassHost")
+  classParticipations LiveClassParticipant[]
+  classMessages     LiveClassMessage[]      @relation("LiveClassMessageSender")
+  paymentOrders     PaymentOrder[]          @relation("PaymentOrderUser")
 
   @@index([email])
   @@index([username])
@@ -273,6 +277,7 @@ model Course {
   versionHistory  CourseVersion[]
   resources       Resource[]
   announcements   Announcement[]
+  paymentOrders   PaymentOrder[]    @relation("PaymentOrderCourse")
 
   @@index([slug])
   @@index([instructorId])
@@ -730,6 +735,144 @@ model Announcement {
 
   @@index([courseId])
   @@map("announcements")
+}
+
+// ─── LIVE CLASSROOM ─────────────────────────────────────
+
+enum LiveClassStatus {
+  SCHEDULED
+  ACTIVE
+  ENDED
+}
+
+enum ParticipantRole {
+  HOST
+  PARTICIPANT
+}
+
+model LiveClassSession {
+  id          String          @id @default(cuid())
+  title       String
+  description String?
+  status      LiveClassStatus @default(SCHEDULED)
+  hostId      String
+  courseId     String?
+  maxParticipants Int         @default(50)
+  startedAt   DateTime?
+  endedAt     DateTime?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  host         User                  @relation("LiveClassHost", fields: [hostId], references: [id])
+  participants LiveClassParticipant[]
+  messages     LiveClassMessage[]
+
+  @@index([hostId])
+  @@index([status])
+  @@map("live_class_sessions")
+}
+
+model LiveClassParticipant {
+  id        String          @id @default(cuid())
+  sessionId String
+  userId    String
+  role      ParticipantRole @default(PARTICIPANT)
+  isHandRaised Boolean      @default(false)
+  joinedAt  DateTime        @default(now())
+  leftAt    DateTime?
+
+  session   LiveClassSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, userId])
+  @@index([sessionId])
+  @@index([userId])
+  @@map("live_class_participants")
+}
+
+model LiveClassMessage {
+  id        String           @id @default(cuid())
+  sessionId String
+  senderId  String
+  content   String
+  type      String           @default("chat")
+  createdAt DateTime         @default(now())
+
+  session   LiveClassSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  sender    User             @relation("LiveClassMessageSender", fields: [senderId], references: [id])
+
+  @@index([sessionId])
+  @@index([senderId])
+  @@map("live_class_messages")
+}
+
+// ─── ETHIO TELECOM PAYMENTS ─────────────────────────────
+
+enum EthioPaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  REFUNDED
+}
+
+model PaymentOrder {
+  id              String             @id @default(cuid())
+  userId          String
+  courseId         String
+  orderNumber     String             @unique
+  idempotencyKey  String             @unique
+  amount          Decimal            @db.Decimal(10, 2)
+  currency        String             @default("ETB")
+  status          EthioPaymentStatus @default(PENDING)
+  providerOrderId String?
+  providerTradeNo String?
+  checkoutUrl     String?
+  paidAt          DateTime?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  user            User               @relation("PaymentOrderUser", fields: [userId], references: [id])
+  course          Course             @relation("PaymentOrderCourse", fields: [courseId], references: [id])
+  transactions    PaymentTransaction[]
+  auditLogs       PaymentAuditLog[]
+
+  @@index([userId])
+  @@index([courseId])
+  @@index([orderNumber])
+  @@index([status])
+  @@map("payment_orders")
+}
+
+model PaymentTransaction {
+  id              String             @id @default(cuid())
+  orderId         String
+  type            String
+  amount          Decimal            @db.Decimal(10, 2)
+  status          EthioPaymentStatus @default(PENDING)
+  providerRef     String?
+  rawResponse     Json?
+  createdAt       DateTime           @default(now())
+
+  order           PaymentOrder       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@map("payment_transactions")
+}
+
+model PaymentAuditLog {
+  id        String   @id @default(cuid())
+  orderId   String?
+  action    String
+  payload   Json?
+  ipAddress String?
+  createdAt DateTime @default(now())
+
+  order     PaymentOrder? @relation(fields: [orderId], references: [id])
+
+  @@index([orderId])
+  @@index([action])
+  @@index([createdAt])
+  @@map("payment_audit_logs")
 }
 
 // ─── ADMIN ──────────────────────────────────────────────
