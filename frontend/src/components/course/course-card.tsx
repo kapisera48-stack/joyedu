@@ -8,6 +8,7 @@ import { BookOpen, Star, Users } from 'lucide-react';
 import { formatPrice } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import type { Course } from '@/types';
+import { PUBLIC_ROUTES } from '@/lib/routes';
 
 interface CourseCardProps {
   course: Course;
@@ -21,7 +22,7 @@ export function CourseCard({ course, index = 0 }: CourseCardProps) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: index * 0.05 }}
     >
-      <Link href={`/courses/${course.slug}`}>
+      <Link href={PUBLIC_ROUTES.courseDetail(course.slug)}>
         <Card className="group overflow-hidden hover:shadow-lg transition-all duration-300 h-full">
           <div className="relative aspect-video overflow-hidden bg-muted">
             {course.thumbnail ? (
