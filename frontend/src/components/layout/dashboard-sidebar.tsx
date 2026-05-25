@@ -8,10 +8,12 @@ import {
   BarChart3,
   BookOpen,
   Code,
+  CreditCard,
   DollarSign,
   GraduationCap,
   Home,
   MessageSquare,
+  Monitor,
   Settings,
   Shield,
   Trophy,
@@ -23,39 +25,44 @@ import {
   Heart,
   PlusCircle,
 } from 'lucide-react';
+import { STUDENT_ROUTES } from '@/lib/routes/student.routes';
+import { TEACHER_ROUTES } from '@/lib/routes/teacher.routes';
+import { ADMIN_ROUTES } from '@/lib/routes/admin.routes';
 
 const studentLinks = [
-  { href: '/student', icon: Home, label: 'Dashboard' },
-  { href: '/student/courses', icon: BookOpen, label: 'My Courses' },
-  { href: '/student/bookmarks', icon: Bookmark, label: 'Bookmarks' },
-  { href: '/student/wishlist', icon: Heart, label: 'Wishlist' },
-  { href: '/student/certificates', icon: Trophy, label: 'Certificates' },
-  { href: '/student/messages', icon: MessageSquare, label: 'Messages' },
-  { href: '/student/notifications', icon: Bell, label: 'Notifications' },
-  { href: '/student/settings', icon: Settings, label: 'Settings' },
+  { href: STUDENT_ROUTES.dashboard, icon: Home, label: 'Dashboard' },
+  { href: STUDENT_ROUTES.courses, icon: BookOpen, label: 'My Courses' },
+  { href: STUDENT_ROUTES.bookmarks, icon: Bookmark, label: 'Bookmarks' },
+  { href: STUDENT_ROUTES.wishlist, icon: Heart, label: 'Wishlist' },
+  { href: STUDENT_ROUTES.certificates, icon: Trophy, label: 'Certificates' },
+  { href: STUDENT_ROUTES.classroom, icon: Monitor, label: 'Classroom' },
+  { href: STUDENT_ROUTES.messages, icon: MessageSquare, label: 'Messages' },
+  { href: STUDENT_ROUTES.notifications, icon: Bell, label: 'Notifications' },
+  { href: STUDENT_ROUTES.settings, icon: Settings, label: 'Settings' },
 ];
 
 const teacherLinks = [
-  { href: '/teacher', icon: Home, label: 'Dashboard' },
-  { href: '/teacher/courses', icon: BookOpen, label: 'My Courses' },
-  { href: '/teacher/courses/new', icon: PlusCircle, label: 'Create Course' },
-  { href: '/teacher/analytics', icon: BarChart3, label: 'Analytics' },
-  { href: '/teacher/revenue', icon: DollarSign, label: 'Revenue' },
-  { href: '/teacher/students', icon: Users, label: 'Students' },
-  { href: '/teacher/messages', icon: MessageSquare, label: 'Messages' },
-  { href: '/teacher/settings', icon: Settings, label: 'Settings' },
+  { href: TEACHER_ROUTES.dashboard, icon: Home, label: 'Dashboard' },
+  { href: TEACHER_ROUTES.courses, icon: BookOpen, label: 'My Courses' },
+  { href: TEACHER_ROUTES.newCourse, icon: PlusCircle, label: 'Create Course' },
+  { href: TEACHER_ROUTES.analytics, icon: BarChart3, label: 'Analytics' },
+  { href: TEACHER_ROUTES.revenue, icon: DollarSign, label: 'Revenue' },
+  { href: TEACHER_ROUTES.students, icon: Users, label: 'Students' },
+  { href: TEACHER_ROUTES.messages, icon: MessageSquare, label: 'Messages' },
+  { href: TEACHER_ROUTES.settings, icon: Settings, label: 'Settings' },
 ];
 
 const adminLinks = [
-  { href: '/admin', icon: Home, label: 'Dashboard' },
-  { href: '/admin/users', icon: Users, label: 'Users' },
-  { href: '/admin/courses', icon: BookOpen, label: 'Courses' },
-  { href: '/admin/analytics', icon: BarChart3, label: 'Analytics' },
-  { href: '/admin/payouts', icon: DollarSign, label: 'Payouts' },
-  { href: '/admin/challenges', icon: Code, label: 'Challenges' },
-  { href: '/admin/audit-logs', icon: FileText, label: 'Audit Logs' },
-  { href: '/admin/feature-flags', icon: Flag, label: 'Feature Flags' },
-  { href: '/admin/settings', icon: Settings, label: 'Settings' },
+  { href: ADMIN_ROUTES.dashboard, icon: Home, label: 'Dashboard' },
+  { href: ADMIN_ROUTES.users, icon: Users, label: 'Users' },
+  { href: ADMIN_ROUTES.courses, icon: BookOpen, label: 'Courses' },
+  { href: ADMIN_ROUTES.analytics, icon: BarChart3, label: 'Analytics' },
+  { href: ADMIN_ROUTES.payouts, icon: DollarSign, label: 'Payouts' },
+  { href: ADMIN_ROUTES.payments, icon: CreditCard, label: 'Payments' },
+  { href: ADMIN_ROUTES.challenges, icon: Code, label: 'Challenges' },
+  { href: ADMIN_ROUTES.auditLogs, icon: FileText, label: 'Audit Logs' },
+  { href: ADMIN_ROUTES.featureFlags, icon: Flag, label: 'Feature Flags' },
+  { href: ADMIN_ROUTES.settings, icon: Settings, label: 'Settings' },
 ];
 
 export function DashboardSidebar() {

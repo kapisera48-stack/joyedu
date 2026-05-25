@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { GraduationCap, Loader2 } from 'lucide-react';
+import { STUDENT_ROUTES, PUBLIC_ROUTES } from '@/lib/routes';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -23,7 +24,7 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await login(email, password);
-      router.push('/student');
+      router.push(STUDENT_ROUTES.dashboard);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed');
     } finally {
@@ -65,7 +66,7 @@ export default function LoginPage() {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <label htmlFor="password" className="text-sm font-medium">Password</label>
-                <Link href="/forgot-password" className="text-sm text-primary hover:underline">
+                <Link href={PUBLIC_ROUTES.forgotPassword} className="text-sm text-primary hover:underline">
                   Forgot password?
                 </Link>
               </div>
@@ -87,7 +88,7 @@ export default function LoginPage() {
             </Button>
             <p className="text-sm text-muted-foreground text-center">
               Don&apos;t have an account?{' '}
-              <Link href="/register" className="text-primary hover:underline font-medium">
+              <Link href={PUBLIC_ROUTES.register} className="text-primary hover:underline font-medium">
                 Sign up
               </Link>
             </p>

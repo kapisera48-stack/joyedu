@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { GraduationCap } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
+import { PUBLIC_ROUTES } from '@/lib/routes';
 
 export function Footer() {
   return (
@@ -21,9 +22,9 @@ export function Footer() {
           <div>
             <h4 className="font-semibold mb-4">Platform</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><Link href="/courses" className="hover:text-foreground transition-colors">Browse Courses</Link></li>
-              <li><Link href="/playground" className="hover:text-foreground transition-colors">Coding Playground</Link></li>
-              <li><Link href="/register" className="hover:text-foreground transition-colors">Become a Teacher</Link></li>
+              <li><Link href={PUBLIC_ROUTES.courses} className="hover:text-foreground transition-colors">Browse Courses</Link></li>
+              <li><Link href={PUBLIC_ROUTES.playground} className="hover:text-foreground transition-colors">Coding Playground</Link></li>
+              <li><Link href={PUBLIC_ROUTES.register} className="hover:text-foreground transition-colors">Become a Teacher</Link></li>
             </ul>
           </div>
 

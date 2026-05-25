@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { GraduationCap, Mail } from 'lucide-react';
+import { PUBLIC_ROUTES } from '@/lib/routes';
 
 export default function VerifyEmailPage() {
   return (
@@ -25,7 +26,7 @@ export default function VerifyEmailPage() {
             We&apos;ve sent a verification link to your email. Click the link to verify your account
             and start learning.
           </p>
-          <Link href="/login">
+          <Link href={PUBLIC_ROUTES.login}>
             <Button variant="outline" className="mt-4">Go to Login</Button>
           </Link>
         </CardContent>

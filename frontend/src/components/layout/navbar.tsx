@@ -20,6 +20,7 @@ import {
 import { useState } from 'react';
 import { useTheme } from 'next-themes';
 import type { ActiveRole } from '@/types';
+import { STUDENT_ROUTES, TEACHER_ROUTES, ADMIN_ROUTES, PUBLIC_ROUTES } from '@/lib/routes';
 
 export function Navbar() {
   const { user, isAuthenticated, logout, switchRole } = useAuth();
@@ -35,14 +36,14 @@ export function Navbar() {
   };
 
   const getDashboardLink = () => {
-    if (!user) return '/login';
+    if (!user) return PUBLIC_ROUTES.login;
     switch (user.activeRole) {
       case 'TEACHER':
-        return '/teacher';
+        return TEACHER_ROUTES.dashboard;
       case 'ADMIN':
-        return '/admin';
+        return ADMIN_ROUTES.dashboard;
       default:
-        return '/student';
+        return STUDENT_ROUTES.dashboard;
     }
   };
 
@@ -56,11 +57,11 @@ export function Navbar() {
           </Link>
 
           <div className="hidden md:flex items-center gap-4">
-            <Link href="/courses" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+            <Link href={PUBLIC_ROUTES.courses} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
               <BookOpen className="h-4 w-4 inline mr-1" />
               Courses
             </Link>
-            <Link href="/playground" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+            <Link href={PUBLIC_ROUTES.playground} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
               <Code className="h-4 w-4 inline mr-1" />
               Playground
             </Link>
@@ -116,10 +117,10 @@ export function Navbar() {
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <Link href="/login">
+              <Link href={PUBLIC_ROUTES.login}>
                 <Button variant="ghost" size="sm">Sign In</Button>
               </Link>
-              <Link href="/register">
+              <Link href={PUBLIC_ROUTES.register}>
                 <Button size="sm">Get Started</Button>
               </Link>
             </div>
@@ -138,10 +139,10 @@ export function Navbar() {
 
       {mobileOpen && (
         <div className="md:hidden border-t p-4 space-y-3">
-          <Link href="/courses" className="block text-sm font-medium" onClick={() => setMobileOpen(false)}>
+          <Link href={PUBLIC_ROUTES.courses} className="block text-sm font-medium" onClick={() => setMobileOpen(false)}>
             Courses
           </Link>
-          <Link href="/playground" className="block text-sm font-medium" onClick={() => setMobileOpen(false)}>
+          <Link href={PUBLIC_ROUTES.playground} className="block text-sm font-medium" onClick={() => setMobileOpen(false)}>
             Playground
           </Link>
           {isAuthenticated ? (
@@ -156,10 +157,10 @@ export function Navbar() {
             </>
           ) : (
             <>
-              <Link href="/login" className="block">
+              <Link href={PUBLIC_ROUTES.login} className="block">
                 <Button variant="ghost" size="sm" className="w-full">Sign In</Button>
               </Link>
-              <Link href="/register" className="block">
+              <Link href={PUBLIC_ROUTES.register} className="block">
                 <Button size="sm" className="w-full">Get Started</Button>
               </Link>
             </>

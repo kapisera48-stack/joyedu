@@ -9,6 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { BookOpen, Trophy, Clock, TrendingUp } from 'lucide-react';
 import Link from 'next/link';
 import type { Enrollment } from '@/types';
+import { PUBLIC_ROUTES } from '@/lib/routes';
 
 export default function StudentDashboard() {
   const { user, accessToken } = useAuth();
@@ -94,7 +95,7 @@ export default function StudentDashboard() {
         ) : inProgress.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {inProgress.slice(0, 4).map((enrollment) => (
-              <Link key={enrollment.id} href={`/courses/${enrollment.course.slug}`}>
+              <Link key={enrollment.id} href={PUBLIC_ROUTES.courseDetail(enrollment.course.slug)}>
                 <Card className="hover:shadow-md transition-shadow cursor-pointer">
                   <CardContent className="p-4 space-y-3">
                     <h3 className="font-medium">{enrollment.course.title}</h3>
@@ -121,7 +122,7 @@ export default function StudentDashboard() {
               <p className="text-sm text-muted-foreground mb-4">
                 Start exploring courses to begin your learning journey
               </p>
-              <Link href="/courses">
+              <Link href={PUBLIC_ROUTES.courses}>
                 <button className="text-primary hover:underline text-sm font-medium">
                   Browse Courses
                 </button>
